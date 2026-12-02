@@ -1,0 +1,22 @@
+# Actualiza los productos de la app desde la tienda cada 6 horas (o a mano: Actions → Run workflow).
+name: Actualizar productos
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['tools/productos.py']
+permissions:
+  contents: write
+jobs:
+  productos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/productos.py
+      - run: |
+          git config user.name "moovic-bot"
+          git config user.email "moovic-bot@users.noreply.github.com"
+          git add productos.json
+          git commit -m "Productos actualizados" || echo "Sin cambios"
+          git push
