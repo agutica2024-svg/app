@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moovic</title>
+<meta name="description" content="Moovic Accesorios & Tecnología: auriculares, cargadores, smartwatches, smart home y mucho más al mejor precio.">
+<meta name="theme-color" content="#120E2B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Moovic">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Comfortaa:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=2">
+</head>
+<body class="sin-dock">
+<div class="fondo" aria-hidden="true"><img src="ondas.png" alt=""></div>
+<div id="particulas" aria-hidden="true"></div>
+
+<!-- BIENVENIDA -->
+<section id="bienvenida" class="vista" aria-label="Bienvenida">
+  <div class="logo" style="width:240px;height:240px">
+    <span class="eco"></span><span class="eco b"></span>
+    <span class="anillo b"></span><span class="anillo"></span>
+    <span class="disco">
+      <img src="ondas.png" alt=""><img class="ola" src="ondas.png" alt=""><img class="ola r" src="ondas.png" alt="">
+      <b class="neon" style="font-size:36px;letter-spacing:3px">MOOVIC</b>
+      <small style="font-size:12.5px;letter-spacing:1.5px;color:#E9DDFF;text-shadow:0 0 8px var(--a1)">Accesorios &amp; Tecnología</small>
+    </span>
+  </div>
+  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Moovic Accesorios &amp; Tecnología</h1>
+  <p style="margin:70px 24px 0;font-family:Orbitron,sans-serif;font-size:13px;letter-spacing:1px;color:var(--mut)">Accesorios y tecnología al mejor precio</p>
+  <a href="#inicio" class="press grad boton" style="width:min(300px,80vw);margin-top:48px"><span class="brillo"></span>ENTRAR<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</section>
+
+<!-- INICIO -->
+<section id="inicio" class="vista" aria-label="Inicio"><div class="envoltura">
+  <header class="cab">
+    <a href="#cuenta" class="logo" style="width:56px;height:56px;flex:0 0 56px" aria-label="Mi cuenta">
+      <span class="anillo"></span>
+      <span class="disco" style="border-width:2px"><img src="ondas.png" alt=""><img class="ola" src="ondas.png" alt=""></span>
+    </a>
+    <div style="flex:1;display:flex;flex-direction:column;gap:2px">
+      <span style="font-size:12px;color:var(--mut)" id="saludo">Hola</span>
+      <span class="neon" style="font-size:23px;letter-spacing:2px">MOOVIC</span>
+    </div>
+    <a href="https://moovicaccesorios.com/pages/sigue-tu-pedido" class="glass press icobtn" aria-label="Sigue tu pedido"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2" y="7" width="13" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7"/><circle cx="6" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg></a>
+  </header>
+
+  <form class="glass buscar" action="https://moovicaccesorios.com/search" method="get" role="search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="search" name="q" placeholder="¿Qué buscas hoy?" aria-label="Buscar productos">
+    <button class="press grad" type="submit" aria-label="Buscar" style="width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+
+  <section class="hero">
+    <a href="https://moovicaccesorios.com/collections/novedades" class="press">
+      <span class="chip">NOVEDADES</span>
+      <span style="display:flex;flex-direction:column;gap:10px;max-width:180px">
+        <span class="titulo" style="font-size:20px;line-height:1.2;color:#fff">Muévete a tu ritmo</span>
+        <span style="display:inline-flex;align-self:flex-start;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:12px;background:#fff;color:#1A0B3B;font-weight:600;font-size:13px;box-shadow:0 0 22px rgba(255,255,255,.45)">Descubrir<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </span>
+    </a>
+    <div class="flota" aria-hidden="true">
+      <div style="position:absolute;left:20px;top:92px;width:130px;height:22px;border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--a2) 70%,transparent),transparent 70%);filter:blur(6px)"></div>
+      <svg width="170" height="100" viewBox="0 0 24 14" fill="none" stroke-linecap="round" style="filter:drop-shadow(0 0 6px var(--a2)) drop-shadow(0 0 14px var(--a1))"><path d="M1 5h22" stroke="#E0F7FF" stroke-width=".7"/><rect x="2" y="5" width="8" height="5.6" rx="2.6" fill="rgba(255,255,255,.12)" stroke="#E0F7FF" stroke-width=".7"/><rect x="14" y="5" width="8" height="5.6" rx="2.6" fill="rgba(255,255,255,.12)" stroke="#E0F7FF" stroke-width=".7"/><path d="M10 7h4" stroke="#E0F7FF" stroke-width=".7"/></svg>
+    </div>
+  </section>
+
+  <div class="glass inst" style="display:flex;align-items:center;gap:10px;border-style:dashed">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--a2)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2" y="7" width="13" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7"/></svg>
+    <span>Envío gratis desde 5 € · <b style="color:var(--a2)">-5%</b> en tu 2ª compra con <b>MOOVIC</b></span>
+  </div>
+
+  <div class="secc"><h2 class="sub">CATEGORÍAS</h2><a href="https://moovicaccesorios.com/collections/all">Ver todo</a></div>
+  <nav class="cats" id="cats" aria-label="Categorías"></nav>
+
+  <div class="secc"><h2 class="sub">NOVEDADES</h2><a href="https://moovicaccesorios.com/collections/novedades">Ver más</a></div>
+  <div class="prods" id="lista-nov"></div>
+
+  <div class="secc"><h2 class="sub">LOS MÁS VALORADOS</h2><a href="https://moovicaccesorios.com/collections/los-mas-valorados">Ver más</a></div>
+  <div class="prods" id="lista-top"></div>
+
+  <div class="glass inst" id="instalar" hidden></div>
+</div></section>
+
+<!-- FAVORITOS -->
+<section id="favoritos" class="vista" aria-label="Favoritos"><div class="envoltura">
+  <header class="cab"><h1 class="titulo" style="font-size:20px;margin:6px 0">FAVORITOS</h1></header>
+  <p style="margin:4px 20px 14px;font-size:13px;color:var(--mut)">Pulsa el corazón de cualquier producto para guardarlo aquí.</p>
+  <div class="prods" id="lista-fav"></div>
+</div></section>
+
+<!-- CUENTA -->
+<section id="cuenta" class="vista" aria-label="Mi cuenta"><div class="envoltura">
+  <header class="cab"><h1 class="titulo" style="font-size:20px;margin:6px 0;flex:1">MI CUENTA</h1></header>
+  <section class="glass tarjeta" style="background:linear-gradient(150deg,color-mix(in srgb,var(--a1) 32%,transparent),color-mix(in srgb,var(--a2) 10%,transparent) 70%),color-mix(in srgb,var(--bg) 55%,transparent)">
+    <div class="logo" style="width:80px;height:80px"><span class="anillo"></span><span class="disco" style="border-width:2px"><img src="ondas.png" alt=""><svg style="position:relative" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span></div>
+    <span class="neon" style="font-size:20px">¡Únete a Moovic!</span>
+    <span style="font-size:13px;line-height:1.45;color:var(--mut);max-width:290px">Entra con tu email y recibirás un código. Si es tu primera vez, tu cuenta se crea sola.</span>
+    <a href="https://moovicaccesorios.com/customer_authentication/redirect?locale=es&amp;region_country=ES" class="press grad boton"><span class="brillo"></span>ENTRAR / CREAR CUENTA</a>
+    <span style="font-size:12px;color:var(--a2)">5% en tu 2ª compra con el código MOOVIC</span>
+  </section>
+  <div class="lista">
+    <a href="https://moovicaccesorios.com/account" class="glass press fila-l" style="--c:var(--a1)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span><span class="t">Mis pedidos</span>›</a>
+    <a href="https://moovicaccesorios.com/pages/sigue-tu-pedido" class="glass press fila-l" style="--c:var(--a2)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="13" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7"/><circle cx="6" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg></span><span class="t">Sigue tu pedido</span>›</a>
+    <a href="#favoritos" class="glass press fila-l" style="--c:var(--a3)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><span class="t">Favoritos</span>›</a>
+    <a href="#personalizar" class="glass press fila-l" style="--c:var(--a2);border-color:color-mix(in srgb,var(--a2) 50%,transparent)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H17a5 5 0 0 0 5-5C22 6 17.5 2 12 2z"/></svg></span><span class="t">Personalizar estilo</span>›</a>
+    <a href="https://moovicaccesorios.com/pages/contact" class="glass press fila-l" style="--c:#818CF8"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 16 0v5a2 2 0 0 1-2 2h-2v-6h4M4 13h4v6H6a2 2 0 0 1-2-2z"/></svg></span><span class="t">Contacto y ayuda<small>L–V 9:00–13:00 · 672 518 746</small></span>›</a>
+    <a href="https://moovicaccesorios.com/pages/preguntas-y-respuestas" class="glass press fila-l" style="--c:#818CF8"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg></span><span class="t">Preguntas frecuentes</span>›</a>
+  </div>
+  <div style="margin:14px 20px 0;display:flex;gap:10px">
+    <a href="https://www.instagram.com/moovic_accesorios/" class="glass press" style="flex:1;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px">Instagram</a>
+    <a href="https://www.tiktok.com/@moovicaccesorios_online" class="glass press" style="flex:1;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px">TikTok</a>
+  </div>
+  <p style="margin:16px 20px 0;font-size:11px;color:var(--mut);text-align:center">Moovic Accesorios &amp; Tecnología · <a href="https://moovicaccesorios.com/pages/terminos-y-condiciones" style="text-decoration:underline">Condiciones</a> · <a href="https://moovicaccesorios.com/pages/politica-de-reembolso" style="text-decoration:underline">Devoluciones</a></p>
+</div></section>
+
+<!-- PERSONALIZAR -->
+<section id="personalizar" class="vista" aria-label="Personalizar estilo"><div class="envoltura">
+  <header class="cab"><a href="#cuenta" class="glass press icobtn" aria-label="Volver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a><h1 class="titulo" style="font-size:18px;margin:0">PERSONALIZAR</h1></header>
+  <section class="glass tarjeta">
+    <div class="logo" style="width:110px;height:110px"><span class="anillo b"></span><span class="anillo"></span><span class="disco"><img src="ondas.png" alt=""><img class="ola" src="ondas.png" alt=""><b class="neon" style="font-size:17px;letter-spacing:1px">MOOVIC</b></span></div>
+    <span class="titulo" style="font-size:16px" id="tema-nombre">Neón Moovic</span>
+    <span style="font-size:12.5px;color:var(--mut)" id="tema-desc"></span>
+  </section>
+  <div class="secc"><h2 class="sub">ELIGE TU ESTILO</h2></div>
+  <div class="temas" id="temas"></div>
+</div></section>
+
+<nav class="dock glass" aria-label="Menú principal">
+  <a href="#inicio" data-v="inicio" aria-label="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></a>
+  <a href="https://moovicaccesorios.com/collections/all" aria-label="Catálogo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></a>
+  <a href="https://moovicaccesorios.com/cart" class="centro press" aria-label="Carrito"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></a>
+  <a href="#favoritos" data-v="favoritos" aria-label="Favoritos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></a>
+  <a href="#cuenta" data-v="cuenta" aria-label="Mi cuenta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+</nav>
+<div class="aviso glass" id="aviso" role="status"></div>
+<script src="app.js?v=2"></script>
+</body>
+</html>
