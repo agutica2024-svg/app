@@ -138,10 +138,7 @@ body[data-tema="fuego"]{--bg:#260A14}
 .orbe{border-radius:14px;transform:rotate(45deg);width:54px;height:54px;margin:4px 0;border:1px solid color-mix(in srgb,var(--c) 90%,transparent);box-shadow:0 0 10px color-mix(in srgb,var(--c) 70%,transparent),inset 0 0 12px color-mix(in srgb,var(--c) 40%,transparent)}
 .orbe svg{transform:rotate(-45deg)}
 
-/* v3 — logo con el interior claro (blanco) y ondas de color */
-.logo .disco{background:radial-gradient(circle at 38% 30%,#FFFFFF 0%,#F7F3FF 45%,color-mix(in srgb,var(--a1) 20%,#FFFFFF) 100%)}
-.logo .disco img.ola{mix-blend-mode:normal;opacity:.5}
-.logo .disco img.ola.r{opacity:.32}
-.logo .disco b.neon{color:#24104F;-webkit-text-stroke:0;text-shadow:0 0 2px #fff,0 0 12px color-mix(in srgb,var(--a1) 60%,transparent)}
-.logo .disco small{color:#4A3B70!important;text-shadow:none!important}
-.logo .disco svg{color:color-mix(in srgb,var(--a1) 70%,#1A0B3A)}
+/* v4 — logo original de la tienda (fondo blanco), sin cambiar sus colores */
+.logo .disco{background:#FFFFFF}
+.logo .disco img.orig{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:none;animation:latido 3.2s ease-in-out infinite}
+@keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
