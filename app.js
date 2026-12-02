@@ -195,5 +195,12 @@
   if ((location.hash || '#bienvenida') === '#bienvenida') {
     setTimeout(function () { if (location.hash === '#bienvenida') location.hash = '#inicio'; }, 3500);
   }
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  if ('serviceWorker' in navigator) {
+    // Cuando publicamos una versión nueva, la app se recarga sola una vez para enseñarla.
+    var habiaSW = !!navigator.serviceWorker.controller, recargada = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (habiaSW && !recargada) { recargada = true; location.reload(); }
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) { r.update(); }).catch(function () {});
+  }
 })();
