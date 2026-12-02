@@ -75,7 +75,7 @@
       '<button class="fav press' + (esFav ? ' on' : '') + '" data-fav="' + esc(p.handle) + '" aria-label="Guardar en favoritos" aria-pressed="' + esFav + '"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></button>' +
       '<a class="nom" href="' + TIENDA + '/products/' + encodeURIComponent(p.handle) + '">' + esc(p.titulo) + '</a>' +
       '<span class="fila"><span><span class="precio">' + euros(p.precio) + '</span>' + antes + '</span>' +
-      (p.variante ? '<a class="mas press grad" href="' + TIENDA + '/cart/add?id=' + p.variante + '&quantity=1" aria-label="Añadir ' + esc(p.titulo) + ' al carrito">+</a>' : '') + '</span></div>';
+      (p.variante ? '<a class="mas press grad" href="' + TIENDA + '/cart/add?id=' + p.variante + '&quantity=1" aria-label="Añadir ' + esc(p.titulo) + ' al carrito"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"17\" cy=\"20\" r=\"1.5\"/><path d=\"M2.5 4h2.3l2.4 11.2h10.4L20 8H6\"/></svg></a>' : '') + '</span></div>';
   }
   function pintar(id, lista) {
     var el = $(id);

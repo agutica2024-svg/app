@@ -148,3 +148,5 @@ body[data-tema="fuego"]{--bg:#260A14}
 .hoja{width:min(460px,100%);margin:0 10px calc(env(safe-area-inset-bottom) + 12px);padding:20px 18px 12px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:10px;background:color-mix(in srgb,var(--bg) 88%,transparent)}
 .hoja-btns{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px}
 .hoja-btns>*{height:50px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:inherit;font-family:inherit;cursor:pointer}
+/* v7 — icono de carrito */
+.mas svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
