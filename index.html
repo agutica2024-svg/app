@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Comfortaa:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="app.css?v=5">
 </head>
 <body class="sin-dock">
 <div class="fondo" aria-hidden="true"><img src="ondas.png" alt=""></div>
@@ -105,6 +105,7 @@
   <div class="lista">
     <a href="https://moovicaccesorios.com/account" class="glass press fila-l" style="--c:var(--a1)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span><span class="t">Mis pedidos</span>›</a>
     <a href="https://moovicaccesorios.com/pages/sigue-tu-pedido" class="glass press fila-l" style="--c:var(--a2)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="13" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7"/><circle cx="6" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg></span><span class="t">Sigue tu pedido</span>›</a>
+    <button type="button" id="compartirApp" class="glass press fila-l" style="--c:var(--a1);width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;border-color:color-mix(in srgb,var(--a1) 50%,transparent)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></span><span class="t">Compartir la app<small>Invita a tus amigos a Moovic</small></span>›</button>
     <a href="#favoritos" class="glass press fila-l" style="--c:var(--a3)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><span class="t">Favoritos</span>›</a>
     <a href="#personalizar" class="glass press fila-l" style="--c:var(--a2);border-color:color-mix(in srgb,var(--a2) 50%,transparent)"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H17a5 5 0 0 0 5-5C22 6 17.5 2 12 2z"/></svg></span><span class="t">Personalizar estilo</span>›</a>
     <a href="https://moovicaccesorios.com/pages/contact" class="glass press fila-l" style="--c:#818CF8"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 16 0v5a2 2 0 0 1-2 2h-2v-6h4M4 13h4v6H6a2 2 0 0 1-2-2z"/></svg></span><span class="t">Contacto y ayuda<small>L–V 9:00–13:00 · 672 518 746</small></span>›</a>
@@ -136,7 +137,21 @@
   <a href="#favoritos" data-v="favoritos" aria-label="Favoritos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></a>
   <a href="#cuenta" data-v="cuenta" aria-label="Mi cuenta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
 </nav>
+<div class="hoja-fondo" id="hojaCompartir" hidden>
+  <div class="hoja glass" role="dialog" aria-label="Compartir la app">
+    <b class="titulo" style="font-size:15px">COMPARTIR MOOVIC</b>
+    <span style="font-size:12.5px;color:var(--mut)">Funciona en Android y iPhone</span>
+    <div class="hoja-btns">
+      <a id="shWa" class="glass press" target="_blank" rel="noopener">WhatsApp</a>
+      <a id="shTg" class="glass press" target="_blank" rel="noopener">Telegram</a>
+      <a id="shFb" class="glass press" target="_blank" rel="noopener">Facebook</a>
+      <button type="button" id="shCopiar" class="glass press">Copiar enlace</button>
+    </div>
+    <button type="button" id="shMas" class="press grad boton" style="width:100%" hidden><span class="brillo"></span>Más opciones…</button>
+    <button type="button" id="shCerrar" class="press" style="margin-top:4px;font-size:13px;color:var(--mut);background:none;border:0">Cerrar</button>
+  </div>
+</div>
 <div class="aviso glass" id="aviso" role="status"></div>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

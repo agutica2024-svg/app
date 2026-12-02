@@ -146,6 +146,38 @@
   var tAviso;
   function aviso(t) { var a = $('#aviso'); a.textContent = t; a.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(function () { a.classList.remove('ver'); }, 1800); }
 
+  /* ---------- Compartir la app ---------- */
+  var ENLACE_APP = 'https://moovicaccesorios.com/app';
+  var TEXTO_APP = '¡Mira la app de Moovic Accesorios! 📱 Accesorios y tecnología al mejor precio. Descárgala gratis (Android y iPhone): ';
+  var hoja = $('#hojaCompartir');
+  function cerrarHoja() { hoja.hidden = true; }
+  function copiarEnlace() {
+    var t = TEXTO_APP + ENLACE_APP;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { aviso('Enlace copiado ✓'); }, function () { copiaVieja(t); });
+    } else copiaVieja(t);
+  }
+  function copiaVieja(t) {
+    var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0';
+    document.body.appendChild(a); a.select();
+    try { document.execCommand('copy'); aviso('Enlace copiado ✓'); } catch (e) { aviso(ENLACE_APP); }
+    a.remove();
+  }
+  $('#shWa').href = 'https://wa.me/?text=' + encodeURIComponent(TEXTO_APP + ENLACE_APP);
+  $('#shTg').href = 'https://t.me/share/url?url=' + encodeURIComponent(ENLACE_APP) + '&text=' + encodeURIComponent(TEXTO_APP);
+  $('#shFb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(ENLACE_APP);
+  $('#shCopiar').addEventListener('click', copiarEnlace);
+  $('#shCerrar').addEventListener('click', cerrarHoja);
+  hoja.addEventListener('click', function (e) { if (e.target === hoja) cerrarHoja(); });
+  ['#shWa', '#shTg', '#shFb'].forEach(function (s) { $(s).addEventListener('click', function () { setTimeout(cerrarHoja, 300); }); });
+  if (navigator.share) {
+    $('#shMas').hidden = false;
+    $('#shMas').addEventListener('click', function () {
+      navigator.share({ title: 'Moovic Accesorios', text: TEXTO_APP, url: ENLACE_APP }).then(cerrarHoja).catch(function () {});
+    });
+  }
+  $('#compartirApp').addEventListener('click', function () { hoja.hidden = false; });
+
   /* ---------- Instalar (navegador) ---------- */
   var enApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || /MoovicApp/.test(navigator.userAgent);
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

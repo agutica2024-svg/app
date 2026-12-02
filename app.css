@@ -142,3 +142,9 @@ body[data-tema="fuego"]{--bg:#260A14}
 .logo .disco{background:#FFFFFF}
 .logo .disco img.orig{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:none;animation:latido 3.2s ease-in-out infinite}
 @keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+/* v5 — compartir la app */
+.hoja-fondo{position:fixed;inset:0;z-index:20;background:rgba(5,4,13,.55);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center}
+.hoja-fondo[hidden]{display:none}
+.hoja{width:min(460px,100%);margin:0 10px calc(env(safe-area-inset-bottom) + 12px);padding:20px 18px 12px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:10px;background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.hoja-btns{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px}
+.hoja-btns>*{height:50px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:inherit;font-family:inherit;cursor:pointer}
