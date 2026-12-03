@@ -194,6 +194,26 @@
     box.innerHTML = ios
       ? '<b>Instala la app en tu iPhone:</b> pulsa <b>Compartir</b> ⬆️ → <b>«Añadir a pantalla de inicio»</b> → <b>Añadir</b>.'
       : '<b>Instala la app en tu Android:</b> <a class="press grad" style="display:inline-flex;margin-top:8px;padding:10px 14px;border-radius:12px;font-weight:600" href="Moovic.apk" download>Descargar app para Android</a>';
+    // Mensaje emergente con los pasos (una vez por visita), igual que en TuPocket
+    var vista = false; try { vista = sessionStorage.getItem('moovic.guia') === '1'; } catch (e) {}
+    if (!vista) {
+      var ua = navigator.userAgent || '';
+      var iconoComp = '<svg class="comp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
+      var noSafari = /CriOS|FxiOS|EdgiOS|Instagram|FBAN|FBAV|WhatsApp/.test(ua);
+      $('#pasos').innerHTML = ios
+        ? (noSafari ? '<li>Abre este enlace en <b>Safari</b>.</li>' : '') +
+          '<li>Pulsa el botón <b>Compartir</b> ' + iconoComp + ' (abajo, o en «⋯»).</li>' +
+          '<li>Elige <b>«Añadir a pantalla de inicio»</b>.</li>' +
+          '<li>Pulsa <b>Añadir</b>. ¡Ya tienes el icono de Moovic!</li>'
+        : '<li>Pulsa <a class="dl" href="Moovic.apk" download>Descargar app para Android</a>.</li>' +
+          '<li>Abre el archivo <b>Moovic.apk</b> y pulsa <b>Instalar</b> (si te lo pide, permite «instalar de esta fuente»).</li>' +
+          '<li>¡Listo! Tendrás el icono de Moovic en tu móvil.</li>';
+      var guia = $('#guia');
+      var cerrarGuia = function () { guia.hidden = true; try { sessionStorage.setItem('moovic.guia', '1'); } catch (e) {} };
+      $('#guiaCerrar').addEventListener('click', cerrarGuia);
+      // Aparece cuando termina la bienvenida
+      setTimeout(function () { guia.hidden = false; }, 3800);
+    }
   }
 
   /* ---------- Inicio ---------- */
