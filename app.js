@@ -146,6 +146,14 @@
   var tAviso;
   function aviso(t) { var a = $('#aviso'); a.textContent = t; a.classList.add('ver'); clearTimeout(tAviso); tAviso = setTimeout(function () { a.classList.remove('ver'); }, 1800); }
 
+  /* ---------- Contacto y ayuda (solo WhatsApp, teléfono y correo) ---------- */
+  var hojaC = $('#hojaContacto');
+  $('#ctWa').href = 'https://wa.me/34672518746?text=' + encodeURIComponent('Hola Moovic 👋, os escribo desde la app: ');
+  $('#abrirContacto').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); hojaC.hidden = false; });
+  $('#ctCerrar').addEventListener('click', function () { hojaC.hidden = true; });
+  hojaC.addEventListener('click', function (e) { if (e.target === hojaC) hojaC.hidden = true; });
+  $('#ctWa').addEventListener('click', function () { setTimeout(function () { hojaC.hidden = true; }, 300); });
+
   /* ---------- Compartir la app ---------- */
   var ENLACE_APP = 'https://moovicaccesorios.com/app';
   var TEXTO_APP = '¡Mira la app de Moovic Accesorios! 📱 Accesorios y tecnología al mejor precio. Descárgala gratis (Android y iPhone): ';
