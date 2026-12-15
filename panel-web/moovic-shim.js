@@ -120,7 +120,7 @@
     var tok = gs('mv_s');
     if (tok && API && API.indexOf('http') === 0) {
       post({ t: tok, fn: 'apiPing', args: [] }).then(function (r) {
-        if (r && r.ok) { granted({ session: tok, user: g('mv_user') }); } else { ss_('mv_s', ''); showEntry(); }
+        if (r && r.ok) { var uu = g('mv_user'); if (nat() && uu && !g('mv_dev') && !gs('mv_nobio')) offerBio({ session: tok, user: uu }); else granted({ session: tok, user: uu }); } else { ss_('mv_s', ''); showEntry(); }
       }).catch(function () { showEntry(); });
     } else showEntry();
   }
@@ -176,7 +176,7 @@
       if (!bio) return granted(r);
       ui('<p>¿Quieres entrar con la huella (o la cara) de este móvil la próxima vez?</p><div class="e" id="mvE"></div>' +
         '<button id="mvY">Activar huella</button><button class="g" id="mvN">Ahora no</button>');
-      $('mvN').onclick = function () { granted(r); };
+      $('mvN').onclick = function () { ss_('mv_nobio', '1'); granted(r); };
       $('mvY').onclick = function () {
         bioCreate(r.user).then(function (cid) {
           return post({ t: r.session, fn: 'apiDeviceRegister', args: [navigator.userAgent.slice(0, 50)] }).then(function (d) {
@@ -191,14 +191,29 @@
   function boot() { startAuth(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
-  // En la app: el botón "Escanear con la cámara" de la página usa el lector nativo del móvil.
-  window.__mvScanDone = function (code) { if (typeof scanOpen === 'function') scanOpen(String(code).trim(), true); };
-  var scanTimer = setInterval(function () {
+  // Cámara de la página: se pide el acceso antes de abrir el lector y, si falla, se muestra el motivo real.
+  function aviso(t) {
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:18px;z-index:2147483646;background:#3a1020;color:#ffd6dd;border:1px solid #ff7a93;border-radius:12px;padding:12px 14px;font:14px system-ui,sans-serif';
+    d.textContent = t; d.onclick = function () { d.remove(); }; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 20000);
+  }
+  var camTimer = setInterval(function () {
     try {
-      if (!(window.MoovicApp && typeof MoovicApp.scan === 'function')) { clearInterval(scanTimer); return; }
-      if (typeof window.scanLive === 'function' && !window.scanLive.__nat) {
-        var f = function () { MoovicApp.scan(); }; f.__nat = 1; window.scanLive = f;
-      }
+      if (typeof window.scanLive !== 'function' || window.scanLive.__cam) return;
+      var orig = window.scanLive;
+      var f = function () {
+        var self = this, args = arguments;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { aviso('Cámara: este navegador no permite usar la cámara aquí (sin mediaDevices).'); return orig.apply(self, args); }
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (st) {
+          st.getTracks().forEach(function (t) { t.stop(); });
+          setTimeout(function () { orig.apply(self, args); }, 300);
+        }).catch(function (e) {
+          aviso('Cámara: ' + (e && e.name || 'error') + (e && e.message ? ' — ' + e.message : '') + '. Si dice NotAllowed, revisa Ajustes > Apps > Moovic Panel Web > Permisos > Cámara.');
+          orig.apply(self, args);
+        });
+      };
+      f.__cam = 1; window.scanLive = f; clearInterval(camTimer);
     } catch (e) {}
-  }, 700);
+  }, 500);
 })();
+
