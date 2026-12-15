@@ -57,11 +57,16 @@
   // ---------- Huella (WebAuthn, solo para desbloquear en este móvil) ----------
   function b64u(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function unb64u(t) { t = t.replace(/-/g, '+').replace(/_/g, '/'); var b = atob(t), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  // Dentro de la app de Android se usa la huella nativa (el WebView no trae la del navegador).
+  function nat() { try { return !!(window.MoovicApp && typeof MoovicApp.bioOk === 'function'); } catch (e) { return false; } }
+  function natBio() { return new Promise(function (ok, ko) { window.__mvBio = function (v) { if (v) ok(); else ko(new Error('bio')); }; try { MoovicApp.bio(); } catch (e) { ko(e); } }); }
   function bioOK() {
+    if (nat()) { try { return Promise.resolve(!!MoovicApp.bioOk()); } catch (e) { return Promise.resolve(false); } }
     if (!window.PublicKeyCredential || !PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) return Promise.resolve(false);
     return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function () { return false; });
   }
   function bioCreate(user) {
+    if (nat()) return natBio().then(function () { return 'native'; });
     var ch = crypto.getRandomValues(new Uint8Array(32));
     return navigator.credentials.create({ publicKey: {
       challenge: ch, rp: { name: 'Moovic Panel' },
@@ -71,6 +76,7 @@
       timeout: 60000 } }).then(function (c) { return b64u(c.rawId); });
   }
   function bioAsk(id) {
+    if (nat()) return natBio();
     return navigator.credentials.get({ publicKey: {
       challenge: crypto.getRandomValues(new Uint8Array(32)), timeout: 60000, userVerification: 'required',
       allowCredentials: [{ type: 'public-key', id: unb64u(id) }] } });
@@ -184,4 +190,15 @@
   // La pantalla de acceso aparece en cuanto carga la página, sin esperar a que el panel pida datos.
   function boot() { startAuth(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+
+  // En la app: el botón "Escanear con la cámara" de la página usa el lector nativo del móvil.
+  window.__mvScanDone = function (code) { if (typeof scanOpen === 'function') scanOpen(String(code).trim(), true); };
+  var scanTimer = setInterval(function () {
+    try {
+      if (!(window.MoovicApp && typeof MoovicApp.scan === 'function')) { clearInterval(scanTimer); return; }
+      if (typeof window.scanLive === 'function' && !window.scanLive.__nat) {
+        var f = function () { MoovicApp.scan(); }; f.__nat = 1; window.scanLive = f;
+      }
+    } catch (e) {}
+  }, 700);
 })();
