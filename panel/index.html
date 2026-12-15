@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Moovic Panel</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Moovic Panel">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#05040d">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#05040d;color:#f3eeff;font-family:-apple-system,system-ui,Segoe UI,sans-serif;padding:env(safe-area-inset-top) 18px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;align-items:center}
+img.lg{width:96px;height:96px;border-radius:22px;margin:28px 0 10px}
+h1{font-size:22px;margin:0 0 4px}p.s{color:#b9aedb;margin:0 0 18px;font-size:14px;text-align:center}
+.b{display:block;width:100%;max-width:420px;padding:16px;border:0;border-radius:14px;font-size:17px;font-weight:600;color:#fff;background:linear-gradient(135deg,#a855f7,#22d3ee);margin:8px 0;text-align:center;text-decoration:none}
+.b.g{background:#1b1735;border:1px solid #3a3266}
+#qr{width:100%;max-width:420px;border-radius:14px;overflow:hidden;margin:10px 0;display:none}
+#res{display:none;width:100%;max-width:420px;background:#120e2b;border:1px solid #3a3266;border-radius:14px;padding:16px;margin:10px 0;text-align:center}
+#cod{font-size:26px;font-weight:700;word-break:break-all;margin:6px 0 12px}
+#msg{color:#ffb4b4;font-size:14px;text-align:center;max-width:420px}
+small{color:#8a80ad;margin-top:16px;text-align:center;max-width:420px;line-height:1.4}
+</style></head><body>
+<img class="lg" src="../icon-192.png" alt="Moovic">
+<h1>Moovic Panel</h1>
+<p class="s">Escanea un código y pégalo en el Inventario del panel.</p>
+<div id="qr"></div>
+<div id="res"><div>Código leído (ya copiado)</div><div id="cod"></div>
+  <button class="b" id="cp">Copiar otra vez</button>
+  <a class="b" id="abrir" href="#">Abrir el panel</a></div>
+<button class="b" id="ini">Escanear con la cámara</button>
+<label class="b g" for="foto">Foto del código</label>
+<input type="file" id="foto" accept="image/*" capture="environment" hidden>
+<a class="b g" id="abrir2" href="#">Abrir el panel</a>
+<div id="msg"></div>
+<small>En el iPhone: pulsa Compartir y «Añadir a pantalla de inicio». Tras escanear, el código queda copiado: en el panel, pégalo en el campo del código.</small>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+var PANEL="https://script.google.com/macros/s/AKfycby_H-Hx6lSnjUTbi59T2wQXsN1lMiau50j3jDnxDcqfqWyjNW-QppQloIYfg9x_0KZC/exec";
+var $=function(i){return document.getElementById(i)},q=null,last="";
+$("abrir").href=PANEL;$("abrir2").href=PANEL;
+function msg(t){$("msg").textContent=t||""}
+function copiar(t){try{navigator.clipboard.writeText(t)}catch(e){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(x){}a.remove()}}
+function ok(t){last=String(t).trim();copiar(last);$("cod").textContent=last;$("res").style.display="block";if(navigator.vibrate)navigator.vibrate(120);parar()}
+function parar(){if(q){q.stop().catch(function(){}).then(function(){try{q.clear()}catch(e){}});q=null}$("qr").style.display="none";$("ini").textContent="Escanear con la cámara"}
+$("cp").onclick=function(){copiar(last)};
+$("ini").onclick=function(){
+  if(q){parar();return}
+  msg("");$("res").style.display="none";$("qr").style.display="block";$("ini").textContent="Cancelar";
+  var F=Html5QrcodeSupportedFormats;
+  q=new Html5Qrcode("qr",{formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF,F.QR_CODE],useBarCodeDetectorIfSupported:true,verbose:false});
+  q.start({facingMode:"environment"},{fps:10,qrbox:function(w,h){return{width:Math.max(120,Math.min(300,w-20)),height:Math.max(80,Math.min(150,h-20))}}},ok,function(){})
+   .catch(function(e){q=null;$("qr").style.display="none";$("ini").textContent="Escanear con la cámara";msg("No se pudo abrir la cámara. Permítela en Ajustes o usa «Foto del código».")})};
+$("foto").onchange=function(){var f=this.files[0];if(!f)return;msg("Leyendo…");
+  var h=new Html5Qrcode("qr-f",false);
+  h.scanFile(f,false).then(function(c){msg("");ok(c)}).catch(function(){msg("No he podido leer el código en la foto. Más luz y bien enfocado.")});this.value=""};
+var d=document.createElement("div");d.id="qr-f";d.style.display="none";document.body.appendChild(d);
+</script></body></html>
