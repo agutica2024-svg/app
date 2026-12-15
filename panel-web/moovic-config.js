@@ -1,1 +1,1 @@
-window.MOOVIC_API = 'https://script.google.com/macros/s/AKfycbwO2E-8ivJ5WvRxHAgoTvgN1rkibTKRVL_pbiLn40EFhJw7dH_-WU0eU11Euvkupk9s/exec';
+window.MOOVIC_API = 'https://script.google.com/macros/s/AKfycby_birYDPaaz36k5V79MLiRVsuLbv1i3rJH35G0w9TpT-elLq3nZmBr3GjtHrdQylSY/exec';

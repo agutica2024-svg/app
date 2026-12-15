@@ -132,9 +132,10 @@
       ui('<p>Entra con tu usuario y contraseña</p>' +
         (hasBio ? '<button id="mvH">Entrar con huella</button>' : '') +
         '<select id="mvU">' + userOpts(u) + '</select><input id="mvP" type="password" autocomplete="current-password" placeholder="Contraseña">' +
-        '<div class="e" id="mvE"></div><button id="mvB">Entrar</button><a href="#" id="mvF">Es mi primera vez</a>');
+        '<div class="e" id="mvE"></div><button id="mvB">Entrar</button><a href="#" id="mvF">Es mi primera vez</a><br><br><a href="#" id="mvR">He olvidado mi contraseña</a>');
       $('mvB').onclick = doLogin; $('mvP').onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
       $('mvF').onclick = function (e) { e.preventDefault(); showFirst(); };
+      $('mvR').onclick = function (e) { e.preventDefault(); showRecover(); };
       if (hasBio) { $('mvH').onclick = doBio; setTimeout(doBio, 250); }
     });
   }
@@ -156,12 +157,29 @@
       err(r.error || 'No se pudo entrar.');
     }).catch(function () { busy(false); err('No se pudo conectar con el servidor.'); });
   }
+  // Envía al correo registrado un código de un solo uso (vale 15 minutos) para crear o cambiar la contraseña.
+  function sendCode(u) {
+    err(''); busy(true);
+    post({ fn: 'apiRecover', args: [u] }).then(function (r) {
+      busy(false);
+      if (r && r.ok) { s('mv_user', u); showFirst('Si el usuario existe, te hemos enviado un código al correo del panel. Escríbelo aquí (vale 15 minutos) y elige tu contraseña nueva.'); }
+      else err((r && r.error) || 'No se pudo enviar el código.');
+    }).catch(function () { busy(false); err('No se pudo conectar con el servidor.'); });
+  }
+  function showRecover() {
+    ui('<p>Te enviaremos un código al correo del panel para que elijas una contraseña nueva.</p>' +
+      '<select id="mvU">' + userOpts(g('mv_user') || 'ramon') + '</select>' +
+      '<div class="e" id="mvE"></div><button id="mvB">Enviarme el código</button><a href="#" id="mvF">Volver</a>');
+    $('mvB').onclick = function () { sendCode($('mvU').value); };
+    $('mvF').onclick = function (e) { e.preventDefault(); showEntry(); };
+  }
   function showFirst(note) {
     ui('<p>' + (note || 'Primera vez: pon el código de primer uso y elige tu contraseña (12 caracteres o más).') + '</p>' +
-      '<select id="mvU">' + userOpts(g('mv_user') || 'ramon') + '</select><input id="mvC" placeholder="Código de primer uso" autocomplete="off">' +
+      '<select id="mvU">' + userOpts(g('mv_user') || 'ramon') + '</select><input id="mvC" placeholder="Código (de primer uso o del correo)" autocomplete="off">' +
       '<input id="mvP" type="password" autocomplete="new-password" placeholder="Contraseña nueva"><input id="mvP2" type="password" autocomplete="new-password" placeholder="Repite la contraseña">' +
-      '<div class="e" id="mvE"></div><button id="mvB">Crear contraseña y entrar</button><a href="#" id="mvF">Volver</a>');
+      '<div class="e" id="mvE"></div><button id="mvB">Crear contraseña y entrar</button><a href="#" id="mvM">Enviarme un código al correo</a><br><br><a href="#" id="mvF">Volver</a>');
     $('mvF').onclick = function (e) { e.preventDefault(); showEntry(); };
+    $('mvM').onclick = function (e) { e.preventDefault(); sendCode($('mvU').value); };
     $('mvB').onclick = function () {
       if ($('mvP').value !== $('mvP2').value) return err('Las contraseñas no coinciden.');
       err(''); busy(true);
