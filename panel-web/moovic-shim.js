@@ -191,29 +191,66 @@
   function boot() { startAuth(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
-  // Cámara de la página: se pide el acceso antes de abrir el lector y, si falla, se muestra el motivo real.
-  function aviso(t) {
-    var d = document.createElement('div');
-    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:18px;z-index:2147483646;background:#3a1020;color:#ffd6dd;border:1px solid #ff7a93;border-radius:12px;padding:12px 14px;font:14px system-ui,sans-serif';
-    d.textContent = t; d.onclick = function () { d.remove(); }; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 20000);
+  // ---------- Cámara propia (sustituye al lector de la página, que en el WebView no llegaba a mostrar imagen) ----------
+  function camAbrir() {
+    if (document.getElementById('mvCam')) return;
+    var st = null, vivo = true, ocupado = false, timer = null, pend = false, listo = false;
+    var ov = document.createElement('div'); ov.id = 'mvCam';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483645;background:#000;display:flex;flex-direction:column;color:#fff;font-family:system-ui,sans-serif';
+    ov.innerHTML = '<div style="padding:14px 16px;font-size:17px;font-weight:600;background:#0b0820">Escanear producto</div>' +
+      '<div style="flex:1;position:relative;overflow:hidden;background:#000"><video id="mvV" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover"></video>' +
+      '<div style="position:absolute;left:8%;right:8%;top:35%;height:30%;border:2px solid #22d3ee;border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.35)"></div></div>' +
+      '<div id="mvCs" style="padding:10px 16px;font-size:14px;color:#b9aedb;min-height:40px">Abriendo la cámara…</div>' +
+      '<div style="display:flex;gap:10px;padding:0 16px 18px"><button id="mvCf" style="flex:1;padding:15px;border:0;border-radius:12px;font-size:17px;font-weight:600;color:#fff;background:linear-gradient(135deg,#a855f7,#22d3ee)">📸 Hacer foto</button>' +
+      '<button id="mvCx" style="flex:1;padding:15px;border:1px solid #3a3266;border-radius:12px;font-size:17px;color:#fff;background:#1b1735">Cerrar</button></div>';
+    document.body.appendChild(ov);
+    var v = ov.querySelector('#mvV'), msg = ov.querySelector('#mvCs');
+    function say(t) { msg.textContent = t; }
+    function cerrar() { vivo = false; clearInterval(timer); try { if (st) st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} ov.remove(); }
+    function fotoBlob() {
+      return new Promise(function (ok) {
+        var w = v.videoWidth, h = v.videoHeight; if (!w || !h) return ok(null);
+        var k = Math.min(1, 1280 / Math.max(w, h)), cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+        cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height); cv.toBlob(function (b) { ok(b); }, 'image/jpeg', 0.9);
+      });
+    }
+    function leer(manual) {
+      if (manual) { pend = true; say('Leyendo la foto…'); }
+      if (ocupado || !vivo) return; ocupado = true;
+      fotoBlob().then(function (b) {
+        if (!b) { ocupado = false; if (pend) { pend = false; say('Todavía no hay imagen de la cámara.'); } return; }
+        var f = new File([b], 'foto.jpg', { type: 'image/jpeg' });
+        return Promise.resolve(window.decodeFile(f)).then(function (code) {
+          ocupado = false; if (!vivo) return;
+          code = String(code || '').trim(); if (!code) { if (pend) { pend = false; say('No he visto ningún código. Acércate y prueba otra vez.'); } return; }
+          cerrar(); scanOpen(code, true);
+        }, function () { ocupado = false; if (pend) { pend = false; say('No he podido leer el código. Más luz o más cerca, y otra vez.'); } });
+      });
+    }
+    ov.querySelector('#mvCx').onclick = cerrar;
+    ov.querySelector('#mvCf').onclick = function () { leer(true); };
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say('Este navegador no permite usar la cámara aquí (sin mediaDevices).'); return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (s) {
+      if (!vivo) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+      st = s; v.srcObject = s;
+      var pr = v.play(); if (pr && pr.catch) pr.catch(function (e) { say('No arranca el vídeo: ' + (e && e.name)); });
+      var n = 0;
+      timer = setInterval(function () {
+        n++;
+        if (v.videoWidth > 0) { if (!listo) { listo = true; say('Apunta al código de barras. Se lee solo, o pulsa «Hacer foto».'); } leer(false); }
+        else if (n === 8) say('Sin imagen todavía (estado ' + v.readyState + '). Si sigue así, pulsa Cerrar y vuelve a intentarlo.');
+      }, 700);
+    }).catch(function (e) {
+      say('Cámara: ' + (e && e.name || 'error') + (e && e.message ? ' — ' + e.message : '') + (e && e.name === 'NotAllowedError' ? '. Revisa Ajustes > Apps > Moovic Panel Web > Permisos > Cámara.' : ''));
+    });
   }
   var camTimer = setInterval(function () {
     try {
-      if (typeof window.scanLive !== 'function' || window.scanLive.__cam) return;
-      var orig = window.scanLive;
-      var f = function () {
-        var self = this, args = arguments;
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { aviso('Cámara: este navegador no permite usar la cámara aquí (sin mediaDevices).'); return orig.apply(self, args); }
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (st) {
-          st.getTracks().forEach(function (t) { t.stop(); });
-          setTimeout(function () { orig.apply(self, args); }, 300);
-        }).catch(function (e) {
-          aviso('Cámara: ' + (e && e.name || 'error') + (e && e.message ? ' — ' + e.message : '') + '. Si dice NotAllowed, revisa Ajustes > Apps > Moovic Panel Web > Permisos > Cámara.');
-          orig.apply(self, args);
-        });
-      };
-      f.__cam = 1; window.scanLive = f; clearInterval(camTimer);
+      if (typeof window.scanLive !== 'function' || typeof window.decodeFile !== 'function' || typeof window.scanOpen !== 'function') return;
+      if (window.scanLive.__cam) { clearInterval(camTimer); return; }
+      var f = function () { camAbrir(); }; f.__cam = 1; window.scanLive = f; clearInterval(camTimer);
     } catch (e) {}
   }, 500);
 })();
+
 
