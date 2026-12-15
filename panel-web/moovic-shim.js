@@ -83,6 +83,18 @@
     '#mvA input,#mvA select{width:100%;padding:14px;margin:6px 0;border-radius:12px;border:1px solid #3a3266;background:#120e2b;color:#f3eeff;font-size:16px}' +
     '#mvA button{width:100%;padding:15px;margin:8px 0;border:0;border-radius:12px;font-size:17px;font-weight:600;color:#fff;background:linear-gradient(135deg,#a855f7,#22d3ee)}' +
     '#mvA button.g{background:#1b1735;border:1px solid #3a3266}#mvA .e{color:#ffb4b4;font-size:14px;min-height:20px;margin:6px 0}#mvA a{color:#22d3ee;font-size:14px}';
+  function ojos() {
+    if (!overlay) return;
+    [].forEach.call(overlay.querySelectorAll('input[type=password]'), function (inp) {
+      if (inp.dataset.ojo) return; inp.dataset.ojo = '1';
+      var w = document.createElement('div'); w.style.cssText = 'position:relative';
+      inp.parentNode.insertBefore(w, inp); w.appendChild(inp); inp.style.paddingRight = '52px';
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = '👁'; b.setAttribute('aria-label', 'Ver contraseña');
+      b.style.cssText = 'position:absolute;right:6px;top:10px;width:40px;height:34px;margin:0;padding:0;border:0;border-radius:8px;background:#1b1735;font-size:18px;line-height:1';
+      b.onclick = function (e) { e.preventDefault(); var ver = inp.type === 'password'; inp.type = ver ? 'text' : 'password'; b.style.opacity = ver ? .6 : 1; inp.focus(); };
+      w.appendChild(b);
+    });
+  }
   function closeOverlay() { if (overlay) { overlay.remove(); overlay = null; } authBusy = false; }
   function ui(html) {
     if (!overlay) {
@@ -90,6 +102,7 @@
       overlay = document.createElement('div'); overlay.id = 'mvA'; (document.body || document.documentElement).appendChild(overlay);
     }
     overlay.innerHTML = '<div class="c"><img src="icon-192.png" alt="Moovic"><h1>Moovic Panel</h1>' + html + '</div>';
+    ojos();
   }
   function $(id) { return document.getElementById(id); }
   function err(m) { var e = $('mvE'); if (e) e.textContent = m || ''; }
