@@ -191,66 +191,75 @@
   function boot() { startAuth(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
-  // ---------- Cámara propia (sustituye al lector de la página, que en el WebView no llegaba a mostrar imagen) ----------
-  function camAbrir() {
-    if (document.getElementById('mvCam')) return;
-    var st = null, vivo = true, ocupado = false, timer = null, pend = false, listo = false;
-    var ov = document.createElement('div'); ov.id = 'mvCam';
-    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483645;background:#000;display:flex;flex-direction:column;color:#fff;font-family:system-ui,sans-serif';
-    ov.innerHTML = '<div style="padding:14px 16px;font-size:17px;font-weight:600;background:#0b0820">Escanear producto</div>' +
-      '<div style="flex:1;position:relative;overflow:hidden;background:#000"><video id="mvV" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover"></video>' +
-      '<div style="position:absolute;left:8%;right:8%;top:35%;height:30%;border:2px solid #22d3ee;border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.35)"></div></div>' +
-      '<div id="mvCs" style="padding:10px 16px;font-size:14px;color:#b9aedb;min-height:40px">Abriendo la cámara…</div>' +
-      '<div style="display:flex;gap:10px;padding:0 16px 18px"><button id="mvCf" style="flex:1;padding:15px;border:0;border-radius:12px;font-size:17px;font-weight:600;color:#fff;background:linear-gradient(135deg,#a855f7,#22d3ee)">📸 Hacer foto</button>' +
-      '<button id="mvCx" style="flex:1;padding:15px;border:1px solid #3a3266;border-radius:12px;font-size:17px;color:#fff;background:#1b1735">Cerrar</button></div>';
-    document.body.appendChild(ov);
-    var v = ov.querySelector('#mvV'), msg = ov.querySelector('#mvCs');
-    function say(t) { msg.textContent = t; }
-    function cerrar() { vivo = false; clearInterval(timer); try { if (st) st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} ov.remove(); }
-    function fotoBlob() {
-      return new Promise(function (ok) {
-        var w = v.videoWidth, h = v.videoHeight; if (!w || !h) return ok(null);
-        var k = Math.min(1, 1280 / Math.max(w, h)), cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
-        cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height); cv.toBlob(function (b) { ok(b); }, 'image/jpeg', 0.9);
-      });
+  // ---------- Inventario con fotos: 1) foto del producto, 2) foto del código ----------
+  // La IA mira la foto para proponer el nombre; el producto se guarda con su foto y su código.
+  function invFlow() {
+    if (document.getElementById('mvInv')) return;
+    if (!document.getElementById('mvInvCss')) {
+      var st = document.createElement('style'); st.id = 'mvInvCss';
+      st.textContent = '#mvInv{position:fixed;inset:0;z-index:2147483645;background:#05040d;color:#f3eeff;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:22px;overflow:auto}' +
+        '#mvInv .c{width:100%;max-width:400px;text-align:center}#mvInv h1{font-size:22px;margin:0 0 6px}#mvInv p{color:#b9aedb;font-size:15px;margin:0 0 16px}' +
+        '#mvInv .b{display:block;width:100%;box-sizing:border-box;padding:18px;margin:10px 0;border:0;border-radius:14px;font-size:18px;font-weight:600;color:#fff;background:linear-gradient(135deg,#a855f7,#22d3ee);cursor:pointer}' +
+        '#mvInv .g{display:block;width:100%;box-sizing:border-box;padding:14px;margin:8px 0;border:1px solid #3a3266;border-radius:12px;font-size:16px;color:#f3eeff;background:#1b1735;cursor:pointer}' +
+        '#mvInv input[type=text],#mvInv input[type=search]{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #3a3266;background:#120e2b;color:#f3eeff;font-size:16px;margin:6px 0}' +
+        '#mvInv .e{color:#ffd28a;font-size:14px;min-height:20px;margin:8px 0}';
+      document.head.appendChild(st);
     }
-    function leer(manual) {
-      if (manual) { pend = true; say('Leyendo la foto…'); }
-      if (ocupado || !vivo) return; ocupado = true;
-      fotoBlob().then(function (b) {
-        if (!b) { ocupado = false; if (pend) { pend = false; say('Todavía no hay imagen de la cámara.'); } return; }
-        var f = new File([b], 'foto.jpg', { type: 'image/jpeg' });
-        return Promise.resolve(window.decodeFile(f)).then(function (code) {
-          ocupado = false; if (!vivo) return;
-          code = String(code || '').trim(); if (!code) { if (pend) { pend = false; say('No he visto ningún código. Acércate y prueba otra vez.'); } return; }
-          cerrar(); scanOpen(code, true);
-        }, function () { ocupado = false; if (pend) { pend = false; say('No he podido leer el código. Más luz o más cerca, y otra vez.'); } });
-      });
+    var ov = document.createElement('div'); ov.id = 'mvInv'; document.body.appendChild(ov);
+    var prodFile = null;
+    function cerrar() { ov.remove(); }
+    function foto(texto, alElegir) {
+      var l = document.createElement('label'); l.className = 'b';
+      l.innerHTML = texto + '<input type="file" accept="image/*" capture="environment" hidden>';
+      l.querySelector('input').onchange = function () { var f = this.files && this.files[0]; this.value = ''; if (f) alElegir(f); };
+      return l;
     }
-    ov.querySelector('#mvCx').onclick = cerrar;
-    ov.querySelector('#mvCf').onclick = function () { leer(true); };
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say('Este navegador no permite usar la cámara aquí (sin mediaDevices).'); return; }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (s) {
-      if (!vivo) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
-      st = s; v.srcObject = s;
-      var pr = v.play(); if (pr && pr.catch) pr.catch(function (e) { say('No arranca el vídeo: ' + (e && e.name)); });
-      var n = 0;
-      timer = setInterval(function () {
-        n++;
-        if (v.videoWidth > 0) { if (!listo) { listo = true; say('Apunta al código de barras. Se lee solo, o pulsa «Hacer foto».'); } leer(false); }
-        else if (n === 8) say('Sin imagen todavía (estado ' + v.readyState + '). Si sigue así, pulsa Cerrar y vuelve a intentarlo.');
-      }, 700);
-    }).catch(function (e) {
-      say('Cámara: ' + (e && e.name || 'error') + (e && e.message ? ' — ' + e.message : '') + (e && e.name === 'NotAllowedError' ? '. Revisa Ajustes > Apps > Moovic Panel Web > Permisos > Cámara.' : ''));
-    });
+    function paso1() {
+      ov.innerHTML = '<div class="c"><h1>Paso 1 de 2</h1><p>Haz una foto al <b>producto</b>. La IA la mirará para saber qué es.</p><div id="mvH"></div>' +
+        '<button class="g" id="mvS">Saltar: sin foto del producto</button><button class="g" id="mvX">Cancelar</button></div>';
+      ov.querySelector('#mvH').appendChild(foto('📸 Foto del producto', function (f) { prodFile = f; paso2(''); }));
+      ov.querySelector('#mvS').onclick = function () { prodFile = null; paso2(''); };
+      ov.querySelector('#mvX').onclick = cerrar;
+    }
+    function paso2(aviso) {
+      ov.innerHTML = '<div class="c"><h1>Paso 2 de 2</h1><p>Ahora haz una foto al <b>código de barras</b>, bien enfocado y con luz.</p><div class="e" id="mvM"></div><div id="mvH"></div>' +
+        '<input type="text" id="mvC" inputmode="numeric" placeholder="…o escribe el código" autocomplete="off"><button class="g" id="mvK">Usar este código</button>' +
+        '<button class="g" id="mvA1">← Repetir la foto del producto</button><button class="g" id="mvX">Cancelar</button></div>';
+      var m = ov.querySelector('#mvM'); m.textContent = aviso || '';
+      ov.querySelector('#mvH').appendChild(foto('📸 Foto del código', function (f) {
+        m.textContent = 'Leyendo el código…';
+        Promise.resolve(window.decodeFile(f)).then(function (code) {
+          code = String(code || '').trim(); if (!code) throw new Error('vacío'); fin(code);
+        }).catch(function () { paso2('No he podido leer el código. Repite la foto con más luz y más cerca, o escríbelo abajo.'); });
+      }));
+      ov.querySelector('#mvK').onclick = function () { var v = String(ov.querySelector('#mvC').value || '').trim(); if (v) fin(v); else m.textContent = 'Escribe el código.'; };
+      ov.querySelector('#mvA1').onclick = paso1; ov.querySelector('#mvX').onclick = cerrar;
+    }
+    function fin(code) {
+      cerrar();
+      if (!prodFile) { scanOpen(code, true); return; }
+      window.photoPrep(prodFile).then(function (r) {
+        scanOpen(code, true); SCAN.thumb = r.thumb; SCAN.full = r.full; render();
+        if (!SCAN.known) {
+          try { if (window.toast) toast('La IA está mirando la foto del producto…'); } catch (e) {}
+          google.script.run.withSuccessHandler(function (n) {
+            if (n && typeof SCAN !== 'undefined' && SCAN.code === code && !String(SCAN.name || '').trim()) { SCAN.name = n; render(); }
+          }).withFailureHandler(function () {}).nameFromPhoto(r.full);
+        }
+      }).catch(function () { scanOpen(code, true); });
+    }
+    paso1();
   }
-  var camTimer = setInterval(function () {
+  var invTimer = setInterval(function () {
     try {
-      if (typeof window.scanLive !== 'function' || typeof window.decodeFile !== 'function' || typeof window.scanOpen !== 'function') return;
-      if (window.scanLive.__cam) { clearInterval(camTimer); return; }
-      var f = function () { camAbrir(); }; f.__cam = 1; window.scanLive = f; clearInterval(camTimer);
+      if (['scanLive', 'decodeFile', 'scanOpen', 'photoPrep', 'render'].some(function (n) { return typeof window[n] !== 'function'; })) return;
+      if (!window.scanLive.__inv) { var f = function () { invFlow(); }; f.__inv = 1; window.scanLive = f; }
+      [].forEach.call(document.querySelectorAll('button[onclick*="scanLive"]'), function (b) {
+        if (b.textContent.indexOf('Foto del producto') < 0) b.textContent = '📸 Foto del producto y del código';
+      });
     } catch (e) {}
-  }, 500);
+  }, 600);
 })();
+
 
 
